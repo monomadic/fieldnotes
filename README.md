@@ -12,11 +12,12 @@ the project it came from.
 ## Topics
 
 Each topic is a skill: a folder an agent loads only when the work calls for it.
-`gpu-optimisation` is written; the others are planned:
+Linked topics are written. The others are planned.
 
 | Skill | Use it when | Covers |
 |---|---|---|
 | `new-rust-app` | starting a repository | repo conventions, figleaf for graphics, how to write AGENTS.md, a CLAUDE.md that links it |
+| [`macos-app-bundle`](skills/macos-app-bundle/SKILL.md) | packaging a Rust .app or fixing a white icon border | cargo bundle, safe local installs, Finder custom icons and signing |
 | `plugin-system` | an app actually needs plugins | how I design plugin systems |
 | [`gpu-optimisation`](skills/gpu-optimisation/SKILL.md) | model inference on a GPU is too slow, or is said to be at its limit | the method, what worked and what failed, with measurements from four cases |
 | `reverse-engineering` | a format, binary or model has to be understood | techniques that worked, and what they recovered |
@@ -27,6 +28,7 @@ Each topic is a skill: a folder an agent loads only when the work calls for it.
 AGENTS.md                    how agents use and update this repo
 CLAUDE.md                    links AGENTS.md
 skills/<topic>/SKILL.md      the method, short enough to read in full
+skills/<topic>/template/     files to copy into a new project
 skills/<topic>/cases/*.md    the evidence: one past piece of work per file
 ```
 
