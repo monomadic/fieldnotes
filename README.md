@@ -12,13 +12,13 @@ the project it came from.
 ## Topics
 
 Each topic is a skill: a folder an agent loads only when the work calls for it.
-None are written yet. Planned:
+`gpu-optimisation` is written; the others are planned:
 
 | Skill | Use it when | Covers |
 |---|---|---|
 | `new-rust-app` | starting a repository | repo conventions, figleaf for graphics, how to write AGENTS.md, a CLAUDE.md that links it |
 | `plugin-system` | an app actually needs plugins | how I design plugin systems |
-| `gpu-optimisation` | GPU work is too slow, or is said to be at its limit | techniques that worked, with measurements |
+| [`gpu-optimisation`](skills/gpu-optimisation/SKILL.md) | model inference on a GPU is too slow, or is said to be at its limit | the method, what worked and what failed, with measurements from four cases |
 | `reverse-engineering` | a format, binary or model has to be understood | techniques that worked, and what they recovered |
 
 ## Layout
