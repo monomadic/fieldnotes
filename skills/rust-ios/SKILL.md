@@ -1,6 +1,6 @@
 ---
 name: rust-ios
-description: Port a Rust desktop app to iOS or iPadOS using Cargo and Make. Load before proposing a Swift rewrite, requiring the Xcode GUI for routine builds, diagnosing a blank winit window or missing Files library, or claiming video is hardware decoded. Physical iPad evidence, not App Store distribution guidance.
+description: Port a Rust desktop app to iOS or iPadOS using Cargo xtask or Make. Load before proposing a Swift rewrite, requiring the Xcode GUI for routine builds, diagnosing a blank winit window or missing Files library, or claiming video is hardware decoded. Physical iPad evidence, not App Store distribution guidance.
 ---
 
 # Porting a Rust app to iOS
@@ -9,6 +9,47 @@ description: Port a Rust desktop app to iOS or iPadOS using Cargo and Make. Load
 |---|---|
 | [Broadlands](cases/broadlands.md) | Getting a signed binary onto a device, attaching a scene, packaging icons or adapting window chrome |
 | [Switchblade and FilmCraft](cases/switchblade.md) | Importing a media library, diagnosing blank tiles, enabling VideoToolbox or comparing frame timing |
+
+## Cargo packaging template
+
+Use the [template](template) for a Rust executable targeting a physical iPad.
+It defaults to landscape, a single scene and iOS 17. It packages an existing
+application. A command-line main that exits immediately will do exactly that
+on the device. The existing Makefiles in the cases remain useful alternatives.
+
+1. Copy [xtask](template/xtask) and [ios](template/ios) to the project root.
+   Merge the [Cargo alias](template/.cargo/config.toml) into .cargo/config.toml.
+   Preserve existing aliases, signing settings and project files. If there is
+   already an xtask, integrate the [command](template/xtask/src/main.rs) into it.
+2. Edit [Info.plist](template/ios/Info.plist). Set CFBundleName to a short
+   product name without spaces, CFBundleIdentifier to your unique ID and the
+   two version strings to your release values. Use CFBundleDisplayName for
+   a label with spaces. Place square PNG artwork at ios/Icon.png. Sharing
+   Documents is opt-in. See the Switchblade case for both keys.
+3. For winit 0.30 with raw-window-handle 0.6, the optional
+   [scene helper](template/ios/scene.rs) uses anyhow 1 and objc2 0.5.
+   Add it as an iOS-only module to the app and call attach(&window) on
+   the main thread in resumed after window creation, before Metal setup.
+   Apps that already manage scenes should keep their own lifecycle.
+4. Run from the project root on a Mac with Xcode selected. Install the
+   device target in the Rust toolchain running Cargo. Keep Cargo.lock
+   current because the app build is locked. If the binary differs from
+   CFBundleName, set IOS_BIN to the Cargo binary name.
+
+```sh
+rustup target add aarch64-apple-ios
+cargo xtask ios build
+xcrun devicectl list devices
+IOS_TEAM="<team>" IOS_UDID="<device>" cargo xtask ios run
+```
+
+Build produces an unsigned app under target/ios-xtask/Unsigned, without an
+account. Run uses a separate Signed directory, permits automatic provisioning
+and device registration, verifies the signature, installs the app and replaces
+its running process. Run only when that is intended. The host xtask uses
+the Rust standard library. xcodebuild compiles the icon catalog and packages
+the Cargo binary using the [project template](template/ios/signing.pbxproj).
+The internal scheme stays RustApp. Keep target/ ignored.
 
 ## Start with the existing app
 

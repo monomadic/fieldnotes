@@ -20,7 +20,7 @@ Linked topics are written. The others are planned.
 | [`macos-rust-development`](skills/macos-rust-development/SKILL.md) | implementing macOS windows, lists, text or graphics in Rust | fullscreen in the current Space with winit or AppKit, Tahoe shadows and window restoration, click selection beside a preview, code blocks in NSTextView, native Metal draws inside a Figleaf pass |
 | [`macos-app-bundle`](skills/macos-app-bundle/SKILL.md) | packaging a Rust .app, adding Update to its Dock menu or fixing a white icon border | cargo bundle, local installs, dock-update, Finder custom icons and signing |
 | [`headless-ui-testing`](skills/headless-ui-testing/SKILL.md) | testing app interactions or checking a UI against a design | offscreen rendering, screenshot checks and a native macOS case |
-| [`rust-ios`](skills/rust-ios/SKILL.md) | porting a Rust desktop app to iPad or iPhone | Cargo and Make, signing, UIKit scenes, Files, hardware decoding and device measurements |
+| [`rust-ios`](skills/rust-ios/SKILL.md) | porting a Rust desktop app to iPad or iPhone | [Cargo packaging template](skills/rust-ios/template), signing, UIKit scenes, Files and hardware decoding |
 | `plugin-system` | an app actually needs plugins | how I design plugin systems |
 | [`gpu-optimisation`](skills/gpu-optimisation/SKILL.md) | model inference on a GPU is too slow, or is said to be at its limit | the method, what worked and what failed, with measurements from four cases |
 | `reverse-engineering` | a format, binary or model has to be understood | techniques that worked, and what they recovered |
