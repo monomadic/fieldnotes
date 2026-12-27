@@ -41,17 +41,18 @@ then reads `SKILL.md`, and opens a case when it needs the detail.
 
 > Read ~/src/fieldnotes/skills/gpu-optimisation/SKILL.md before you start.
 
-**Automatically, on this Mac.** Once a skill exists, link it from the root of
-this repo so Claude Code finds it in every project:
+**For all local projects.** Run the [installer](install.sh) from this checkout
+to link each skill into Codex and Claude Code.
 
 ```sh
-mkdir -p ~/.claude/skills
-for d in "$PWD"/skills/*/; do ln -sfn "${d%/}" ~/.claude/skills/; done
+./install.sh
 ```
 
-Edits here then apply everywhere; run it again after adding a skill. Codex
-looks in `~/.agents/skills` instead; linking there the same way is untested.
-Cloud sessions see neither folder.
+The links in `~/.agents/skills` and `~/.claude/skills` point back to this
+checkout. Edits apply through the links. Run the installer again after adding
+a skill. It leaves existing links to the same skill alone. If another file,
+directory or link occupies a name, it reports the conflict, installs the
+remaining skills and exits with status 1.
 
 ## Adding to it
 
