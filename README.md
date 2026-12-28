@@ -18,6 +18,7 @@ Linked topics are written. The others are planned.
 |---|---|---|
 | `new-rust-app` | starting a repository | repo conventions, figleaf for graphics, how to write AGENTS.md, a CLAUDE.md that links it |
 | [`macos-app-bundle`](skills/macos-app-bundle/SKILL.md) | packaging a Rust .app or fixing a white icon border | cargo bundle, safe local installs, Finder custom icons and signing |
+| [`headless-ui-testing`](skills/headless-ui-testing/SKILL.md) | testing app interactions or checking a UI against a design | offscreen rendering, screenshot checks and a native macOS case |
 | `plugin-system` | an app actually needs plugins | how I design plugin systems |
 | [`gpu-optimisation`](skills/gpu-optimisation/SKILL.md) | model inference on a GPU is too slow, or is said to be at its limit | the method, what worked and what failed, with measurements from four cases |
 | `reverse-engineering` | a format, binary or model has to be understood | techniques that worked, and what they recovered |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Headless UI Testing"
+  short_description: "Test app interactions and inspect offscreen screenshots"
+  default_prompt: "Use $headless-ui-testing to verify this UI change with offscreen tests and screenshots without disturbing my desktop."
