@@ -1,0 +1,4 @@
+interface:
+  display_name: "macOS Rust Development"
+  short_description: "Build native macOS window behavior in Rust apps"
+  default_prompt: "Use $macos-rust-development to implement same-Space fullscreen in this Rust app."
