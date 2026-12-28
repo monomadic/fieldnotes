@@ -1,0 +1,62 @@
+#!/bin/zsh -f
+# Compile for a physical iOS device using host CLT and Rust.
+set -eu
+root=${0:A:h}
+target=aarch64-apple-ios
+fail() { print -u2 -r -- "ERROR  $*"; exit 1; }
+if [[ ${1:-} == pack ]]; then
+    (( $# == 2 )) || fail "usage: ioslite pack NEW_DIRECTORY"
+    sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+    [[ -f $sdk/SDKSettings.plist ]] || fail "select Xcode with an installed iPhoneOS SDK"
+    dest=${2:A}
+    [[ $dest != "${sdk:A}"/* ]] || fail "choose a directory outside the SDK"
+    mkdir "$dest" || fail "use a new directory"
+    ditto "${sdk:A}" "$dest/iPhoneOS.sdk"
+    mkdir "$dest/bin"
+    install -m 755 "$root/bin/xcrun" "$dest/bin/"
+    install -m 755 "$root/ioslite" "$dest/"
+    cp "$root/README.md" "$dest/"
+    exit 0
+fi
+
+export DEVELOPER_DIR=/Library/Developer/CommandLineTools
+export IOS_DEVICE_SDK="$root/iPhoneOS.sdk"
+[[ -x $DEVELOPER_DIR/usr/bin/clang ]] || fail "install Apple's standalone Command Line Tools"
+[[ -f $IOS_DEVICE_SDK/SDKSettings.plist ]] || fail "missing iPhoneOS.sdk. Run pack first"
+# Host build scripts need the macOS SDK. Redirect only explicit iphoneos lookups.
+unset SDKROOT
+if [[ -z ${IOS_RUST:-} && -f "$root/rust-bin" ]]; then
+    IOS_RUST=$(<"$root/rust-bin")
+    [[ -x $IOS_RUST/cargo && -x $IOS_RUST/rustc ]] || fail "update the local rust-bin path or set IOS_RUST"
+fi
+export PATH="$root/bin:${IOS_RUST:+$IOS_RUST:}$PATH"
+export CARGO_NET_OFFLINE=true
+export IPHONEOS_DEPLOYMENT_TARGET=${IPHONEOS_DEPLOYMENT_TARGET:-17.0}
+libs=$(rustc --print target-libdir --target "$target")
+[[ -d $libs ]] || fail "host Rust lacks $target. Set IOS_RUST to a compatible toolchain bin directory"
+case ${1:-doctor} in
+    doctor)
+        rustc --version
+        cargo --version
+        xcrun --sdk iphoneos --show-sdk-path
+        xcrun --sdk iphoneos --find clang
+        tmp=$(mktemp -d)
+        trap 'rm -rf -- "$tmp"' EXIT
+        print 'fn main() {}' | rustc --target "$target" - -o "$tmp/probe"
+        xcrun vtool -show-build "$tmp/probe" | grep -Eq 'platform +IOS$' || fail "expected iOS binary"
+        print 'PASS   Linked an iOS executable with the host toolchain'
+        if [[ -f Cargo.toml ]]; then
+            cargo metadata --offline --locked --format-version 1 --filter-platform "$target" >/dev/null
+            print 'PASS   Project dependencies resolved offline'
+        fi ;;
+    build)
+        shift
+        flags=()
+        if [[ -f ios/figleaf.sh && -f crates/bl-app/Cargo.toml ]]; then
+            sh ios/figleaf.sh "$target" build/ios/figleaf-lite iphoneos "arm64-apple-ios$IPHONEOS_DEPLOYMENT_TARGET"
+            flags+=(--config 'paths=["build/ios/figleaf-lite"]' -p bl-app)
+        fi
+        exec cargo build --locked --offline --release --target "$target" --target-dir target/ios-lite "${flags[@]}" "$@" ;;
+    exec) shift; (( $# )) || fail "usage: ioslite exec COMMAND [ARGS...]"; exec "$@" ;;
+    *) fail "usage: ioslite doctor | build [CARGO_ARGS...] | exec COMMAND [ARGS...]" ;;
+esac

@@ -12,7 +12,9 @@ description: Port a Rust desktop app to iOS or iPadOS using Cargo xtask or Make.
 
 ## Reuse installed tools offline
 
-See the [portable kit](kit/README.md) and [launcher](kit/ioskit) to assemble
+For compilation alone, use the [SDK-only launcher](lite/README.md) with
+standalone Command Line Tools and host Rust. This omits the Xcode application
+and produces a device executable. For packaging and deployment, see the [portable kit](kit/README.md) and [launcher](kit/ioskit) to assemble
 a local copy from installed Xcode and Rust. Run its doctor inside the project
 before assuming either the toolchain or Cargo dependencies need downloading.
 

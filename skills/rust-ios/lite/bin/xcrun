@@ -1,0 +1,11 @@
+#!/bin/zsh -f
+# The standalone CLT cannot resolve an iPhoneOS SDK by name.
+args=("$@")
+for ((i=1; i <= $#; i++)); do
+    if [[ $args[i] == --sdk && ${args[i+1]:-} == iphoneos ]]; then
+        args[i+1]=$IOS_DEVICE_SDK
+    elif [[ $args[i] == --sdk=iphoneos ]]; then
+        args[i]="--sdk=$IOS_DEVICE_SDK"
+    fi
+done
+exec /usr/bin/xcrun "${args[@]}"
