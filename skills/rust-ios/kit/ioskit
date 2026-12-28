@@ -1,0 +1,111 @@
+#!/bin/zsh -f
+# Local Apple Silicon device builds. No installation or global xcode-select changes.
+set -eu
+root=${0:A:h}
+target=aarch64-apple-ios
+fail() { print -u2 -r -- "ERROR  $*"; exit 1; }
+copy_tree() {
+    # Clone on APFS where possible. Use ditto across volumes.
+    if [[ $(stat -f %d "$1") == $(stat -f %d "${2:h}") ]]; then
+        cp -cR "$1" "$2"
+    else
+        ditto "$1" "$2"
+    fi
+}
+
+if [[ ${1:-} == pack ]]; then
+    (( $# == 3 )) || fail "usage: ioskit pack NEW_DIRECTORY RUST_SYSROOT"
+    dest=${2:a}
+    rust=${3:A}
+    developer=${DEVELOPER_DIR:-$(xcode-select -p)}
+    [[ $developer == *.app ]] && developer+=/Contents/Developer
+    app=${developer:A:h:h}
+    [[ -x $app/Contents/Developer/usr/bin/xcodebuild ]] || fail "select a full Xcode.app"
+    [[ -x $rust/bin/cargo && -d $rust/lib/rustlib/$target/lib ]] || fail "Rust sysroot needs Cargo and $target"
+    [[ $dest != "$app"/* && $dest != "$rust"/* ]] || fail "choose a destination outside the source trees"
+    mkdir -p "${dest:h}"
+    mkdir "$dest" || fail "use a new destination"
+    copy_tree "$app" "$dest/Xcode.app"
+    mkdir -p "$dest/rust/lib/rustlib"
+    install -d "$dest/rust/bin"
+    for tool in cargo rustc rustdoc; do
+        install -m 755 "$rust/bin/$tool" "$dest/rust/bin/$tool"
+    done
+    cp -P "$rust"/lib/*.dylib "$dest/rust/lib/"
+    for arch in aarch64-apple-darwin $target; do
+        copy_tree "$rust/lib/rustlib/$arch" "$dest/rust/lib/rustlib/$arch"
+    done
+    install -m 755 "$root/ioskit" "$dest/ioskit"
+    cp "$root/README.md" "$dest/"
+    exec "$dest/ioskit" doctor
+fi
+
+export DEVELOPER_DIR="$root/Xcode.app/Contents/Developer"
+export IOS_RUST="$root/rust/bin"
+export PATH="$IOS_RUST:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+export CARGO_NET_OFFLINE=true
+export IPHONEOS_DEPLOYMENT_TARGET=${IPHONEOS_DEPLOYMENT_TARGET:-17.0}
+[[ -x $DEVELOPER_DIR/usr/bin/xcodebuild ]] || fail "missing bundled Xcode. Run pack from the source directory."
+[[ -x $IOS_RUST/rustc && -x $IOS_RUST/cargo ]] || fail "missing bundled Rust"
+case ${1:-doctor} in
+    exec) shift; (( $# )) || fail "usage: ioskit exec COMMAND [ARGS...]"; exec "$@" ;;
+    build|run) exec cargo xtask ios "$1" ;;
+    doctor) [[ ${2:-} == "" || $2 == --device ]] || fail "usage: ioskit doctor [--device]" ;;
+    *) fail "usage: ioskit doctor [--device] | build | run | exec COMMAND [ARGS...]" ;;
+esac
+
+print -r -- "Kit    $root"
+[[ $(uname -m) == arm64 ]] || fail "use native Apple Silicon"
+xcodebuild -version || fail "check Xcode licence and first-launch setup"
+sdk=$(xcrun --sdk iphoneos --show-sdk-path) || fail "missing iPhoneOS SDK"
+[[ $sdk == "$DEVELOPER_DIR"/* ]] || fail "SDK resolved outside kit: $sdk"
+print -r -- "SDK    $sdk"
+for tool in clang actool devicectl; do
+    resolved=$(xcrun --find "$tool") || fail "missing $tool"
+    [[ $resolved == "$DEVELOPER_DIR"/* ]] || fail "$tool resolved outside kit"
+done
+rustc --version
+cargo --version
+jq --version || fail "install jq for device discovery"
+[[ $(rustc --print sysroot) == "$root/rust" ]] || fail "Rust resolved outside kit"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+(
+    cd "$tmp"
+    export CARGO_HOME="$tmp/home" CARGO_TARGET_DIR="$tmp/target"
+    unset RUSTC RUSTC_WRAPPER RUSTC_WORKSPACE_WRAPPER
+    mkdir src
+    print 'fn main() {}' > src/main.rs
+    print '[package]\nname="kit-check"\nversion="0.1.0"\nedition="2024"\n[workspace]' >Cargo.toml
+    cargo build --quiet --offline --target "$target" || exit 1
+    xcrun vtool -show-build "target/$target/debug/kit-check" | grep -Eq 'platform +IOS$'
+) || fail "offline iOS compile or link failed"
+print 'PASS   Offline ARM64 iOS compile and link'
+if [[ -f Cargo.toml ]]; then
+    cargo metadata --offline --locked --format-version 1 --filter-platform "$target" >"$tmp/project.json" || fail "project needs cached dependencies or a current lockfile"
+    print 'PASS   Project dependency resolution offline'
+    jq -r '(.workspace_root + "/") as $base | .packages[] |
+        select(.source == null and (.manifest_path | startswith($base) | not)) |
+        "NOTE   External path dependency: " + .manifest_path' "$tmp/project.json"
+fi
+ready=yes
+if security find-identity -v -p codesigning | grep -q 'Apple Development:'; then
+    print 'PASS   Apple Development identity present'
+else
+    print 'WARN   No Apple Development identity in this keychain'
+    ready=no
+fi
+if xcrun devicectl list devices --json-output "$tmp/devices.json" >/dev/null &&
+    jq -e '[.result.devices[] | select(.hardwareProperties.deviceType=="iPad" and .connectionProperties.transportType=="wired")] | length==1' "$tmp/devices.json" >/dev/null; then
+    id=$(jq -r '.result.devices[] | select(.hardwareProperties.deviceType=="iPad" and .connectionProperties.transportType=="wired") | .hardwareProperties.udid' "$tmp/devices.json")
+    if xcrun devicectl device info lockState --device "$id" | grep -q 'passcodeRequired: false'; then
+        print 'PASS   One unlocked wired iPad detected'
+    else
+        print 'WARN   Unlock the iPad and check pairing and Developer Mode'
+        ready=no
+    fi
+else
+    print 'WARN   Connect one wired iPad for automatic selection'
+    ready=no
+fi
+if [[ ${2:-} == --device && $ready != yes ]]; then exit 1; fi

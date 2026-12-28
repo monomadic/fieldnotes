@@ -10,6 +10,12 @@ description: Port a Rust desktop app to iOS or iPadOS using Cargo xtask or Make.
 | [Broadlands](cases/broadlands.md) | Getting a signed binary onto a device, attaching a scene, packaging icons or adapting window chrome |
 | [Switchblade and FilmCraft](cases/switchblade.md) | Importing a media library, diagnosing blank tiles, enabling VideoToolbox or comparing frame timing |
 
+## Reuse installed tools offline
+
+See the [portable kit](kit/README.md) and [launcher](kit/ioskit) to assemble
+a local copy from installed Xcode and Rust. Run its doctor inside the project
+before assuming either the toolchain or Cargo dependencies need downloading.
+
 ## Cargo packaging template
 
 Use the [template](template) for a Rust executable targeting a physical iPad.
