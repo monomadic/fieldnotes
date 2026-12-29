@@ -1,6 +1,6 @@
 ---
 name: macos-rust-development
-description: Use when implementing native macOS window behavior in Rust apps using winit or AppKit, especially fast or fake fullscreen, staying in the current Space, restoring window state, or removing a Tahoe window outline. For packaging and signing use macos-app-bundle.
+description: Use when implementing native macOS windows, lists or text in Rust apps using winit or AppKit, especially fast or fake fullscreen, staying in the current Space, restoring window state, removing a Tahoe window outline, choosing hover or click selection, or drawing code blocks in an NSTextView. Also covers what to git-ignore on a Mac. For packaging and signing use macos-app-bundle.
 ---
 
 # macOS Rust development
@@ -36,6 +36,37 @@ Find the code that owns the window. A Rust executable may use AppKit directly.
 
 Handle the shortcut once per key press. Leave text entry alone. Check entry
 and exit on the same display, including a window that starts off centre.
+
+## Lists beside a preview
+
+Read [CodeBar](cases/codebar.md) before adding a preview pane or search
+suggestions to a custom-drawn list, or code blocks to an NSTextView.
+
+**Preference.** When selecting a row changes a preview beside the list, hover
+and scrolling leave the selection alone. Otherwise the preview changes while
+the pointer crosses other rows on its way there. The first click selects. A
+click on the selected row does what Return does. Rows with nothing to preview,
+such as search completions, act on the first click.
+
+- A click moves keyboard focus to a list that accepts first responder. Decide
+  what the arrow keys, Return and Escape do from there, and update any focus
+  state the app keeps.
+- Focusing an NSTextField in code selects all of its text, so the next key
+  replaces it. Put the caret at the end when the user is continuing a query.
+
+## Boxed code in an NSTextView
+
+Give the code's paragraphs one shared `NSTextBlock` through their paragraph
+style. Set its content width to 100 percent, or the text can wrap at every
+character. Use padding for the inside. Put space around the box in the
+neighbouring paragraphs, since the block's margins are filled too. Apply block
+styles after list styles, because each paragraph has only one style.
+
+## Repository
+
+**Preference.** Put `.DS_Store` in `.gitignore` from the start. Finder creates
+these files in any folder it opens and they never belong in a repository. If
+one shows up as untracked, add the ignore rule without asking.
 
 ## Before you say it can't be done
 
