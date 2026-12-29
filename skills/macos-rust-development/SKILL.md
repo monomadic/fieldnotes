@@ -68,6 +68,8 @@ styles after list styles, because each paragraph has only one style.
 these files in any folder it opens and they never belong in a repository. If
 one shows up as untracked, add the ignore rule without asking.
 
+Rust projects tend to also ignore `target`.
+
 ## Before you say it can't be done
 
 1. If the window still changes Spaces, check which API actually runs.
