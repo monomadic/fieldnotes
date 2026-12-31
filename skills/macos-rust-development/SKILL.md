@@ -1,6 +1,6 @@
 ---
 name: macos-rust-development
-description: Use when implementing native macOS windows, lists or text in Rust apps using winit or AppKit, especially fast or fake fullscreen, staying in the current Space, restoring window state, removing a Tahoe window outline, choosing hover or click selection, or drawing code blocks in an NSTextView. Also covers what to git-ignore on a Mac. For packaging and signing use macos-app-bundle.
+description: Use when implementing native macOS windows, lists or text in Rust apps using winit or AppKit, especially fast or fake fullscreen, staying in the current Space, restoring window state, removing a Tahoe window outline, choosing hover or click selection, or drawing code blocks in an NSTextView. Use also for combining Figleaf and custom wgpu or native Metal draws in one render pass. Also covers what to git-ignore on a Mac. For packaging and signing use macos-app-bundle.
 ---
 
 # macOS Rust development
@@ -36,6 +36,24 @@ Find the code that owns the window. A Rust executable may use AppKit directly.
 
 Handle the shortcut once per key press. Leave text entry alone. Check entry
 and exit on the same display, including a window that starts off centre.
+
+## Custom draws in a Figleaf render pass
+
+Read [Broadlands waveform bars](cases/figleaf-metal.md) when a graph, preview
+or other custom drawing must appear between Figleaf elements. The case links
+to compiled Rust examples and the matching Metal shader.
+
+- Record the current canvas item count at each insertion. Prepare that canvas
+  once. Figleaf maps the original items to GPU draws, including expanded text.
+- In the host's open wgpu pass, call `draw_items(pass, first..at)`, bind the
+  custom pipeline and its resources, draw the batch and set `first = at`.
+  Finish with `draw_items(pass, first..item_count)`. This keeps overlay order
+  without rendering a separate texture for the custom drawing.
+- Rebind host state after Figleaf and restore any scissor or viewport you
+  change. A leaked scissor can silently hide later controls.
+- This ordering also works with a regular wgpu shader. For native MSL,
+  check backend and passthrough support before device creation. Verify the
+  shader interface and bounds yourself because passthrough skips validation.
 
 ## Lists beside a preview
 

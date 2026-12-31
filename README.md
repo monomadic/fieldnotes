@@ -17,7 +17,7 @@ Linked topics are written. The others are planned.
 | Skill | Use it when | Covers |
 |---|---|---|
 | `new-rust-app` | starting a repository | repo conventions, figleaf for graphics, how to write AGENTS.md, a CLAUDE.md that links it |
-| [`macos-rust-development`](skills/macos-rust-development/SKILL.md) | implementing macOS windows, lists or text in Rust | fullscreen in the current Space with winit or AppKit, Tahoe shadows and window restoration, click selection beside a preview, code blocks in NSTextView |
+| [`macos-rust-development`](skills/macos-rust-development/SKILL.md) | implementing macOS windows, lists, text or graphics in Rust | fullscreen in the current Space with winit or AppKit, Tahoe shadows and window restoration, click selection beside a preview, code blocks in NSTextView, native Metal draws inside a Figleaf pass |
 | [`macos-app-bundle`](skills/macos-app-bundle/SKILL.md) | packaging a Rust .app or fixing a white icon border | cargo bundle, safe local installs, Finder custom icons and signing |
 | [`headless-ui-testing`](skills/headless-ui-testing/SKILL.md) | testing app interactions or checking a UI against a design | offscreen rendering, screenshot checks and a native macOS case |
 | `plugin-system` | an app actually needs plugins | how I design plugin systems |
